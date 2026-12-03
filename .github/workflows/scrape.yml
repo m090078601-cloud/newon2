@@ -1,0 +1,37 @@
+
+name: Webhook Stealth Scraper
+
+on:
+  workflow_dispatch:
+    inputs:
+      batch_json:
+        description: 'JSON array of domains and rows'
+        required: true
+        type: string
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies & Patchright Browsers
+        run: |
+          pip install "scrapling[fetchers]"
+          patchright install chromium
+          python -m patchright install-deps chromium
+
+      - name: Run Compiled Scraper
+        env:
+          BATCH_JSON: ${{ github.event.inputs.batch_json }}
+          APPS_SCRIPT_WEBHOOK_URL: ${{ secrets.APPS_SCRIPT_WEBHOOK_URL }}
+          WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
+        run: ./scraper

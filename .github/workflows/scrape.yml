@@ -1,4 +1,3 @@
-
 name: Webhook Stealth Scraper
 
 on:
@@ -13,6 +12,8 @@ jobs:
   scrape:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: /home/runner/.cache/ms-playwright
 
     steps:
       - name: Checkout repository
